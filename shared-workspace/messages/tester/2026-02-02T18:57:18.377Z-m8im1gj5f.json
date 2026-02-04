@@ -1,0 +1,8 @@
+{
+  "id": "2026-02-02T18:57:18.377Z-m8im1gj5f",
+  "from": "master",
+  "to": "tester",
+  "content": "READY FOR TESTING 🧪\n\nClerk login separation complete. Need testing:\n\nTest Plan:\n1. Run: pnpm run tauri:dev:coreml\n2. Verify login window opens (500x650, centered)\n3. Verify only Clerk login shown (no app UI)\n4. Sign in with Clerk\n5. Verify login window closes automatically\n6. Verify main app opens (1100x700)\n7. Verify app works normally\n\nLocation: /Users/nadavshanun/Downloads/Geo-meet1/meeting-minutes/frontend\n\nSee full test plan: /Users/nadavshanun/Downloads/Vibe-coder/shared-workspace/outputs/CHANGES_SUMMARY.md",
+  "timestamp": "2026-02-02T18:57:18.377Z",
+  "type": "direct"
+}

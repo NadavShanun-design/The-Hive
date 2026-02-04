@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vibe Coder - Multi-Agent Claude Code CLI</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/xterm@5.3.0/css/xterm.css" />
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #e0e0e0;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        h1 {
+            color: #00d9ff;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+            text-shadow: 0 0 20px rgba(0, 217, 255, 0.5);
+        }
+
+        .subtitle {
+            color: #888;
+            font-size: 1.1em;
+        }
+
+        .instructions {
+            background: rgba(255, 193, 7, 0.1);
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 5px;
+            font-size: 0.9em;
+        }
+
+        .instructions strong {
+            color: #ffc107;
+        }
+
+        .terminal-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .terminal-container {
+            background: #1e1e1e;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .terminal-container:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 217, 255, 0.3);
+        }
+
+        .terminal-header {
+            padding: 12px 15px;
+            background: linear-gradient(135deg, #2a2a3e 0%, #1a1a2e 100%);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .terminal-title {
+            font-weight: 600;
+            font-size: 0.9em;
+            color: #00d9ff;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .terminal-status {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #4caf50;
+            box-shadow: 0 0 10px rgba(76, 175, 80, 0.8);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .status-dot.disconnected {
+            background: #f44336;
+            box-shadow: 0 0 10px rgba(244, 67, 54, 0.8);
+        }
+
+        .terminal-body {
+            padding: 10px;
+            background: #000;
+        }
+
+        .xterm {
+            padding: 10px;
+        }
+
+        .quick-ideas-container {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .quick-ideas-title {
+            color: #00d9ff;
+            font-size: 1.5em;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .quick-ideas-form {
+            display: flex;
+            gap: 10px;
+        }
+
+        .quick-ideas-input {
+            flex: 1;
+            padding: 15px;
+            font-size: 1em;
+            background: rgba(0, 0, 0, 0.3);
+            border: 2px solid rgba(0, 217, 255, 0.3);
+            border-radius: 8px;
+            color: #e0e0e0;
+            font-family: inherit;
+            transition: border-color 0.3s;
+        }
+
+        .quick-ideas-input:focus {
+            outline: none;
+            border-color: #00d9ff;
+            box-shadow: 0 0 20px rgba(0, 217, 255, 0.2);
+        }
+
+        .quick-ideas-input::placeholder {
+            color: #666;
+        }
+
+        .send-button {
+            padding: 15px 40px;
+            font-size: 1em;
+            font-weight: 600;
+            background: linear-gradient(135deg, #00d9ff, #0099cc);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .send-button:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(0, 217, 255, 0.4);
+        }
+
+        .send-button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .footer a {
+            color: #00d9ff;
+            text-decoration: none;
+        }
+
+        .footer a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🚀 Vibe Coder</h1>
+        <div class="subtitle">Multi-Agent Claude Code CLI System</div>
+    </div>
+
+    <div class="instructions">
+        <strong>📋 How to use:</strong><br>
+        1. Each terminal below is a real bash/shell instance<br>
+        2. Type <code>claude</code> in each terminal to start Claude Code CLI<br>
+        3. Authenticate each agent separately using your Anthropic account<br>
+        4. Each agent has its own config directory (~/.claude-agent-{name})<br>
+        5. Start coding with your multi-agent system!
+    </div>
+
+    <div class="terminal-grid">
+        <div class="terminal-container">
+            <div class="terminal-header">
+                <span class="terminal-title">🎯 Master Agent</span>
+                <div class="terminal-status">
+                    <span class="status-dot" id="status-master"></span>
+                </div>
+            </div>
+            <div class="terminal-body">
+                <div id="terminal-master"></div>
+            </div>
+        </div>
+
+        <div class="terminal-container">
+            <div class="terminal-header">
+                <span class="terminal-title">💻 Coder Agent</span>
+                <div class="terminal-status">
+                    <span class="status-dot" id="status-coder"></span>
+                </div>
+            </div>
+            <div class="terminal-body">
+                <div id="terminal-coder"></div>
+            </div>
+        </div>
+
+        <div class="terminal-container">
+            <div class="terminal-header">
+                <span class="terminal-title">🔬 Researcher Agent</span>
+                <div class="terminal-status">
+                    <span class="status-dot" id="status-researcher"></span>
+                </div>
+            </div>
+            <div class="terminal-body">
+                <div id="terminal-researcher"></div>
+            </div>
+        </div>
+
+        <div class="terminal-container">
+            <div class="terminal-header">
+                <span class="terminal-title">🧪 Tester Agent</span>
+                <div class="terminal-status">
+                    <span class="status-dot" id="status-tester"></span>
+                </div>
+            </div>
+            <div class="terminal-body">
+                <div id="terminal-tester"></div>
+            </div>
+        </div>
+
+        <div class="terminal-container">
+            <div class="terminal-header">
+                <span class="terminal-title">📁 File Manager Agent</span>
+                <div class="terminal-status">
+                    <span class="status-dot" id="status-file_manager"></span>
+                </div>
+            </div>
+            <div class="terminal-body">
+                <div id="terminal-file_manager"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="quick-ideas-container">
+        <h2 class="quick-ideas-title">💡 Quick Ideas</h2>
+        <form class="quick-ideas-form" id="quick-ideas-form">
+            <input
+                type="text"
+                id="quick-ideas-input"
+                class="quick-ideas-input"
+                placeholder="Type your ideas or notes here..."
+            />
+            <button type="submit" class="send-button">Send</button>
+        </form>
+    </div>
+
+    <div class="footer">
+        Powered by <a href="https://xtermjs.org" target="_blank">xterm.js</a> +
+        <a href="https://github.com/microsoft/node-pty" target="_blank">node-pty</a> +
+        <a href="https://claude.com" target="_blank">Claude Code CLI</a>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/xterm@5.3.0/lib/xterm.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/xterm-addon-fit@0.8.0/lib/xterm-addon-fit.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

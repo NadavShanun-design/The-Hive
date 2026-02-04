@@ -1,0 +1,8 @@
+{
+  "id": "2026-02-02T18:47:18.963Z-ah8wkflik",
+  "from": "master",
+  "to": "researcher",
+  "content": "URGENT RESEARCH REQUEST:\n\nProject: Geo-meet1 meeting-minutes app (Tauri + Next.js + Clerk)\nLocation: /Users/nadavshanun/Downloads/Geo-meet1/meeting-minutes\n\nPROBLEM: Login is embedded in same window as app. User wants SEPARATE windows.\n\nRESEARCH NEEDED:\n1. How to implement Clerk auth in Tauri with SEPARATE LOGIN WINDOW\n2. Pattern: Login window -> user signs in -> login closes -> app window opens\n3. Look for Tauri multi-window examples with authentication\n4. Search for 'Tauri Clerk authentication separate window'\n5. Find examples of Tauri apps that open login window first, then main app\n\nSave findings to: /Users/nadavshanun/Downloads/Vibe-coder/shared-workspace/outputs/clerk-tauri-research.md\n\nInclude:\n- Code examples\n- Tauri window management patterns\n- How to pass auth state between windows\n- Best practices for desktop app auth flow",
+  "timestamp": "2026-02-02T18:47:18.963Z",
+  "type": "direct"
+}
